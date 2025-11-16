@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>古詩詞互動學習遊戲 - 竹里館</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @font-face {
+            font-family: '標楷體';
+            src: local('標楷體'), local('BiauKaiTi'), local('STKaiti');
+        }
+
+        body {
+            font-family: '標楷體', serif;
+            background: linear-gradient(135deg, #3d2817 0%, #2c1810 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #3d2817;
+            position: relative;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(220, 200, 170, 0.95);
+            border: 6px solid #3d2817;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+            position: relative;
+            z-index: 10;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            background: #8B6A47;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-family: '標楷體', serif;
+            font-size: 1em;
+            border: 2px solid #3d2817;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .back-btn:hover {
+            background: #a0804d;
+            transform: scale(1.05);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: #3d2817;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .poem-text {
+            font-size: 1.3em;
+            text-align: center;
+            color: #3d2817;
+            line-height: 2;
+            padding: 20px;
+            background: rgba(240, 235, 225, 0.8);
+            border-radius: 10px;
+            border: 2px solid #8B6A47;
+            margin-bottom: 20px;
+        }
+
+        /* 進度泡泡 */
+        .progress-container {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .progress-item {
+            flex: 1;
+            text-align: center;
+        }
+
+        .progress-bubble {
+            display: inline-block;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8B6A47 0%, #6B4423 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            border: 3px solid #3d2817;
+        }
+
+        .progress-bubble:hover {
+            transform: scale(1.1);
+            background: linear-gradient(135deg, #a0804d 0%, #8B6A47 100%);
+        }
+
+        .progress-bubble.locked {
+            background: #999;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .level-label {
+            font-size: 0.9em;
+            color: #3d2817;
+            margin-top: 10px;
+        }
+
+        /* 卡通元素 */
+        .character {
+            font-size: 3em;
+            margin: 10px;
+            animation: bounce 2s infinite;
+            display: inline-block;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .achievement {
+            display: inline-block;
+            font-size: 2.5em;
+            margin: 5px;
+            animation: popIn 0.5s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+
+        .encouragement {
+            font-size: 1.3em;
+            color: #FF6B6B;
+            font-weight: bold;
+            margin: 10px 0;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .confetti {
+            position: fixed;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .game-content {
+            background: rgba(255, 248, 240, 0.9);
+            border: 4px solid #8B6A47;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        /* 第一關：朗讀練習 */
+        .audio-section {
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        audio {
+            width: 100%;
+            max-width: 400px;
+            margin: 20px 0;
+        }
+
+        .file-upload {
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(240, 235, 225, 0.8);
+            border: 2px dashed #8B6A47;
+            border-radius: 10px;
+        }
+
+        input[type="file"] {
+            padding: 10px;
+            border: 2px solid #8B6A47;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* 第二關：配詞小測 */
+        .question-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(240, 235, 225, 0.8);
+            border: 2px solid #a0804d;
+            border-radius: 10px;
+        }
+
+        .question-title {
+            font-size: 1.2em;
+            color: #3d2817;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .score-display {
+            font-size: 1.1em;
+            color: #3d2817;
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(255, 255, 200, 0.5);
+            border-radius: 8px;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .option-btn {
+            padding: 12px;
+            background: white;
+            border: 2px solid #8B6A47;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: '標楷體', serif;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .option-btn:hover {
+            background: #fffacd;
+            transform: scale(1.05);
+        }
+
+        .option-btn.selected {
+            background: #FFD700;
+            border-color: #3d2817;
+            font-weight: bold;
+        }
+
+        .option-btn.correct {
+            background: #90EE90;
+            border-color: #228B22;
+        }
+
+        .option-btn.incorrect {
+            background: #FFB6C6;
+            border-color: #8B0000;
+        }
+
+        /* 圖片選項 */
+        .image-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .image-option {
+            text-align: center;
+            cursor: pointer;
+            padding: 10px;
+            border: 3px solid #8B6A47;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .image-option:hover {
+            transform: scale(1.05);
+            background: #fffacd;
+        }
+
+        .image-option.selected {
+            border-color: #FFD700;
+            background: #FFD700;
+        }
+
+        .image-option.correct {
+            border-color: #228B22;
+            background: #90EE90;
+        }
+
+        .image-option.incorrect {
+            border-color: #8B0000;
+            background: #FFB6C6;
+        }
+
+        .emoji-display {
+            font-size: 3em;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-label {
+            font-size: 0.9em;
+            color: #3d2817;
+            font-weight: bold;
+        }
+
+        /* 第三關：詞性辨識 */
+        .drag-drop-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .poem-area {
+            background: rgba(240, 235, 225, 0.8);
+            border: 2px solid #8B6A47;
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 300px;
+        }
+
+        .poem-area h3 {
+            color: #3d2817;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #8B6A47;
+            padding-bottom: 10px;
+        }
+
+        .word-tokens {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .word-token {
+            background: linear-gradient(135deg, #8B6A47 0%, #6B4423 100%);
+            color: white;
+            padding: 12px 15px;
+            border-radius: 20px;
+            cursor: move;
+            user-select: none;
+            border: 2px solid #3d2817;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .word-token:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .word-token.dragging {
+            opacity: 0.6;
+            transform: scale(0.95);
+        }
+
+        .noun-area {
+            background: rgba(240, 235, 225, 0.8);
+            border: 3px dashed #a0804d;
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 300px;
+            display: flex;
+            flex-wrap: wrap;
+            align-content: flex-start;
+            gap: 10px;
+        }
+
+        .noun-area h3 {
+            width: 100%;
+            color: #3d2817;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #8B6A47;
+            padding-bottom: 10px;
+        }
+
+        .noun-area.drag-over {
+            background: rgba(255, 215, 0, 0.2);
+            border-color: #FFD700;
+        }
+
+        /* 第四關：排句成段 */
+        .sentence-order {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .sentence-item {
+            background: white;
+            border: 2px solid #8B6A47;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: move;
+            user-select: none;
+            transition: all 0.3s ease;
+            font-size: 1.1em;
+            color: #3d2817;
+        }
+
+        .sentence-item:hover {
+            background: #fffacd;
+            transform: translateX(5px);
+        }
+
+        .sentence-item.dragging {
+            opacity: 0.6;
+        }
+
+        /* 按鈕 */
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            font-family: '標楷體', serif;
+            font-size: 1.1em;
+            border: 2px solid #3d2817;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #8B6A47 0%, #6B4423 100%);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background: linear-gradient(135deg, #a0804d 0%, #8B6A47 100%);
+            transform: scale(1.05);
+        }
+
+        .btn-submit:disabled {
+            background: #999;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .btn-next {
+            background: #a0804d;
+            color: white;
+        }
+
+        .btn-next:hover {
+            background: #8B6A47;
+            transform: scale(1.05);
+        }
+
+        /* 結果訊息 */
+        .result-message {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            font-size: 1.1em;
+            display: none;
+            text-align: center;
+        }
+
+        .result-message.success {
+            background: rgba(144, 238, 144, 0.3);
+            color: #2d5016;
+            border: 2px solid #90ee90;
+            display: block;
+        }
+
+        .result-message.error {
+            background: rgba(255, 200, 200, 0.3);
+            color: #8B0000;
+            border: 2px solid #ffb3b3;
+            display: block;
+        }
+
+        .result-message.info {
+            background: rgba(173, 216, 230, 0.3);
+            color: #00008B;
+            border: 2px solid #add8e6;
+            display: block;
+        }
+
+        /* 提示框 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: rgba(220, 200, 170, 0.98);
+            margin: 10% auto;
+            padding: 30px;
+            border: 6px solid #3d2817;
+            border-radius: 15px;
+            width: 80%;
+            max-width: 600px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-close {
+            color: #3d2817;
+            float: right;
+            font-size: 2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            transform: scale(1.2);
+        }
+
+        .modal h2 {
+            color: #3d2817;
+            margin-bottom: 15px;
+        }
+
+        .modal p {
+            color: #3d2817;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        /* 慶祝頁面 */
+        .celebration-page {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .celebration-page h2 {
+            font-size: 2.5em;
+            color: #3d2817;
+            margin-bottom: 20px;
+        }
+
+        .author-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: center;
+            margin: 30px 0;
+        }
+
+        .author-image {
+            text-align: center;
+        }
+
+        .author-image img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .author-info {
+            color: #5c3d2e;
+            margin-top: 10px;
+            font-size: 1em;
+        }
+
+        .dialogue-box {
+            background: white;
+            border: 3px solid #8B6A47;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: left;
+        }
+
+        .dialogue-box h3 {
+            color: #3d2817;
+            margin-bottom: 15px;
+        }
+
+        .dialogue-box textarea {
+            width: 100%;
+            height: 150px;
+            padding: 12px;
+            border: 2px solid #8B6A47;
+            border-radius: 8px;
+            font-family: '標楷體', serif;
+            font-size: 1em;
+            resize: vertical;
+        }
+
+        .dialogue-box textarea:focus {
+            outline: none;
+            border-color: #6B4423;
+            background: rgba(255, 250, 240, 1);
+        }
+
+        @media (max-width: 768px) {
+            .author-container {
+                grid-template-columns: 1fr;
+            }
+
+            .drag-drop-container {
+                grid-template-columns: 1fr;
+            }
+
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-btn">← 返回首頁</a>
+
+        <div class="header">
+            <div class="character">🧒</div>
+            <h1>🎋 竹里館 🎋</h1>
+            <p style="color: #5c3d2e; font-size: 1em;">唐·王維</p>
+            <p class="encouragement">✨ 你準備好挑戰了嗎？✨</p>
+        </div>
+
+        <div class="poem-text">
+            獨坐幽篁裡，彈琴復長嘯。<br>
+            深林人不知，明月來相照。
+        </div>
+
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-item">
+                <div class="progress-bubble" onclick="selectLevel(1)">🎤</div>
+                <div class="level-label">朗讀練習</div>
+            </div>
+            <div class="progress-item">
+                <div class="progress-bubble locked" id="level2-btn" onclick="selectLevel(2)">✍️</div>
+                <div class="level-label">配詞小測</div>
+            </div>
+            <div class="progress-item">
+                <div class="progress-bubble locked" id="level3-btn" onclick="selectLevel(3)">🏷️</div>
+                <div class="level-label">詞性辨識</div>
+            </div>
+            <div class="progress-item">
+                <div class="progress-bubble locked" id="level4-btn" onclick="selectLevel(4)">📝</div>
+                <div class="level-label">排句成段</div>
+            </div>
+        </div>
+
+        <div id="gameArea">
+            <!-- 遊戲內容會動態插入 -->
+        </div>
+    </div>
+
+    <!-- 提示框 -->
+    <div id="hintModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <div id="hintContent"></div>
+            <button class="btn btn-submit" onclick="closeModal()" style="margin-top: 20px; width: 100%;">確定</button>
+        </div>
+    </div>
+
+    <script>
+        // 學生數據追蹤系統
+        let currentStudent = JSON.parse(localStorage.getItem('currentStudent'));
+        let gameSession = null;
+        let gameStartTime = new Date();
+        let levelStartTimes = {};
+        
+        // 初始化遊戲會話
+        function initGameSession() {
+            if (!currentStudent) {
+                alert('請先從首頁登入！');
+                window.location.href = '古詩詞學習遊戲_首頁.html';
+                return;
+            }
+
+            gameSession = {
+                game: '竹里館',
+                startTime: new Date().toISOString(),
+                levels: {},
+                answers: {},
+                attempts: {},
+                scores: {},
+                totalTime: 0
+            };
+
+            recordGameActivity('遊戲開始', '竹里館四關卡挑戰開始');
+            
+            // 顯示學生信息
+            const header = document.querySelector('.container');
+            const studentInfo = document.createElement('div');
+            studentInfo.innerHTML = `
+                <div style="background: rgba(200, 160, 100, 0.9); padding: 15px; border-radius: 10px; margin-bottom: 20px; text-align: center;">
+                    <h4 style="color: #3d2817; margin: 0;">👋 ${currentStudent.name} 正在挑戰《竹里館》</h4>
+                    <p style="color: #5c3d2e; margin: 5px 0 0 0; font-size: 0.9em;">加油完成四個關卡！🎯</p>
+                </div>
+            `;
+            header.insertBefore(studentInfo, header.firstChild);
+        }
+
+        // 記錄遊戲活動
+        function recordGameActivity(type, details, data = {}) {
+            const activity = {
+                timestamp: new Date().toISOString(),
+                type: type,
+                details: details,
+                data: data
+            };
+
+            // 更新當前會話
+            let currentSession = JSON.parse(localStorage.getItem('currentSession'));
+            if (currentSession) {
+                currentSession.activities.push(activity);
+                localStorage.setItem('currentSession', JSON.stringify(currentSession));
+            }
+
+            // 更新所有學習數據
+            const allData = JSON.parse(localStorage.getItem('allLearningData') || '[]');
+            const sessionIndex = allData.findIndex(s => s.sessionId === currentSession.sessionId);
+            if (sessionIndex >= 0) {
+                allData[sessionIndex] = currentSession;
+            }
+            localStorage.setItem('allLearningData', JSON.stringify(allData));
+        }
+
+        // 記錄關卡開始
+        function recordLevelStart(level) {
+            levelStartTimes[level] = new Date();
+            recordGameActivity('關卡開始', `第${level}關開始`, { level: level });
+        }
+
+        // 記錄答題
+        function recordAnswer(level, question, answer, correct, attempts = 1) {
+            const levelTime = levelStartTimes[level] ? 
+                (new Date() - levelStartTimes[level]) / 1000 : 0;
+
+            if (!gameSession.levels[level]) {
+                gameSession.levels[level] = {};
+            }
+
+            gameSession.levels[level][question] = {
+                answer: answer,
+                correct: correct,
+                attempts: attempts,
+                time: levelTime
+            };
+
+            recordGameActivity('答題記錄', 
+                `第${level}關 - ${question}`, 
+                { 
+                    level: level, 
+                    answer: answer, 
+                    correct: correct, 
+                    attempts: attempts,
+                    responseTime: levelTime
+                });
+        }
+
+        // 記錄關卡完成
+        function recordLevelComplete(level, score, totalTime) {
+            gameSession.scores[level] = score;
+            
+            recordGameActivity('關卡完成', 
+                `第${level}關完成 - 得分: ${score}`, 
+                { 
+                    level: level, 
+                    score: score, 
+                    duration: totalTime,
+                    completionTime: new Date().toISOString()
+                });
+
+            // 更新學生總體數據
+            if (!currentStudent.games['竹里館']) {
+                currentStudent.games['竹里館'] = {};
+            }
+            
+            currentStudent.games['竹里館'][`level${level}`] = {
+                score: score,
+                completedAt: new Date().toISOString(),
+                attempts: gameSession.attempts[level] || 1
+            };
+
+            localStorage.setItem('currentStudent', JSON.stringify(currentStudent));
+        }
+
+        // 記錄遊戲完成
+        function recordGameComplete() {
+            const totalScore = Object.values(gameSession.scores).reduce((a, b) => a + b, 0);
+            const gameEndTime = new Date();
+            const totalTime = (gameEndTime - gameStartTime) / 1000;
+
+            recordGameActivity('遊戲完成', 
+                `竹里館遊戲完成 - 總分: ${totalScore}`, 
+                { 
+                    totalScore: totalScore, 
+                    totalTime: totalTime,
+                    levelsCompleted: Object.keys(gameSession.scores).length
+                });
+
+            // 更新學生完成狀態
+            currentStudent.totalScore += totalScore;
+            currentStudent.completedGames += 1;
+            localStorage.setItem('currentStudent', JSON.stringify(currentStudent));
+
+            // 顯示完成慶祝
+            setTimeout(() => {
+                if (confirm(`🎉 恭喜 ${currentStudent.name}！\n\n您已完成《竹里館》所有關卡！\n總得分：${totalScore} 分\n用時：${Math.floor(totalTime / 60)} 分 ${Math.floor(totalTime % 60)} 秒\n\n是否返回首頁查看學習進度？`)) {
+                    window.location.href = '古詩詞學習遊戲_首頁.html';
+                }
+            }, 2000);
+        }
+
+        // 背景音樂設定
+        const bgMusic = document.createElement('audio');
+        bgMusic.src = 'https://www.bensound.com/bensound-music/bensound-sunny.mp3';
+        bgMusic.loop = true;
+        bgMusic.volume = 0.25;
+        bgMusic.preload = 'auto';
+        document.body.appendChild(bgMusic);
+        
+        // 按鈕音效設定
+        function createButtonSound(frequency, duration) {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+                
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + duration);
+            } catch (e) {
+                console.log('音效播放失敗');
+            }
+        }
+        
+        function playClickSound() {
+            createButtonSound(800, 0.1);
+        }
+        
+        function playSuccessSound() {
+            createButtonSound(1200, 0.2);
+            setTimeout(() => createButtonSound(1600, 0.2), 100);
+        }
+        
+        function playErrorSound() {
+            createButtonSound(300, 0.3);
+        }
+        
+        // 為所有按鈕添加點擊音效
+        document.addEventListener('click', function(event) {
+            if (event.target.classList.contains('btn') || 
+                event.target.classList.contains('progress-bubble') || 
+                event.target.classList.contains('option-btn') ||
+                event.target.classList.contains('image-option') ||
+                event.target.tagName === 'BUTTON') {
+                playClickSound();
+            }
+        });
+        
+        // 按鈕音效設定
+        function createButtonSound(frequency, duration) {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+        
+        function playClickSound() {
+            createButtonSound(800, 0.1);
+        }
+        
+        function playSuccessSound() {
+            createButtonSound(1200, 0.2);
+            setTimeout(() => createButtonSound(1600, 0.2), 100);
+        }
+        
+        function playErrorSound() {
+            createButtonSound(300, 0.3);
+        }
+
+        let currentLevel = 1;
+        let levelScores = {
+            1: 0,
+            2: 0,
+            3: 0,
+            4: 0
+        };
+        let recordedAudio = null;
+        let draggedElement = null;
+        let level2Answers = {
+            1: null,
+            2: null,
+            3: null,
+            4: null,
+            5: null
+        };
+        let draggedSentence = null;
+
+        function showHint(message) {
+            const hintContent = document.getElementById('hintContent');
+            hintContent.innerHTML = `<h2>💡 提示</h2><p>${message}</p>`;
+            document.getElementById('hintModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('hintModal').style.display = 'none';
+        }
+
+        function selectLevel(levelId) {
+            currentLevel = levelId;
+            
+            // 記錄關卡開始
+            if (levelId <= 4) {
+                recordLevelStart(levelId);
+                if (!gameSession.attempts[levelId]) {
+                    gameSession.attempts[levelId] = 0;
+                }
+                gameSession.attempts[levelId]++;
+            }
+            
+            displayLevel();
+        }
+
+        function displayLevel() {
+            const gameArea = document.getElementById('gameArea');
+            gameArea.innerHTML = '';
+
+            if (currentLevel === 1) {
+                displayLevel1();
+            } else if (currentLevel === 2) {
+                displayLevel2();
+            } else if (currentLevel === 3) {
+                displayLevel3();
+            } else if (currentLevel === 4) {
+                displayLevel4();
+            }
+        }
+
+        // 第一關：朗讀練習
+        function displayLevel1() {
+            const gameArea = document.getElementById('gameArea');
+            gameArea.innerHTML = `
+                <div class="game-content">
+                    <h2 style="text-align: center; color: #3d2817; margin-bottom: 20px;">🎤 第1關 - 朗讀練習 🎤</h2>
+                    <p class="encouragement" style="text-align: center;">跟著錄音學習正確的粵語朗讀！</p>
+                    
+                    <div class="audio-section">
+                        <h3 style="color: #3d2817; margin-bottom: 15px;">📢 請先聆聽粵語錄音</h3>
+                        <audio controls>
+                            <source src="https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/chi-edu/resources/primary/lang/jilei/028_jilei_shi(cantonese).mp3" type="audio/mp3">
+                            您的瀏覽器不支援音頻標籤
+                        </audio>
+                        <p style="color: #5c3d2e; margin-top: 15px; font-size: 1em;">請仔細聆聽詩人的朗讀，注意語調和節奏。</p>
+                    </div>
+
+                    <div class="file-upload">
+                        <h3 style="color: #3d2817; margin-bottom: 15px;">🎤 上傳你的錄音</h3>
+                        <p style="color: #5c3d2e; margin-bottom: 10px;">請錄製自己的粵語朗讀，並上傳MP3檔案</p>
+                        <input type="file" id="audioFile" accept="audio/*" onchange="handleAudioUpload()">
+                        <div class="result-message" id="uploadMessage"></div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn btn-submit" onclick="submitLevel1()" id="submitBtn" disabled>提交並進入第2關</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleAudioUpload() {
+            const fileInput = document.getElementById('audioFile');
+            const file = fileInput.files[0];
+            if (file) {
+                recordedAudio = file;
+                const message = document.getElementById('uploadMessage');
+                message.textContent = `✅ 已成功上傳：${file.name} (${(file.size / 1024).toFixed(2)} KB)`;
+                message.className = 'result-message success';
+                document.getElementById('submitBtn').disabled = false;
+            }
+        }
+
+        function submitLevel1() {
+            if (recordedAudio) {
+                levelScores[1] = 100;
+                playConfetti();
+                showHint('🌟 <b>太棒了！你成功完成第1關！</b><br><br>你知道幽篁是指什麽嗎？原來詩人王維實在同一個地方創作出《鹿柴》和《竹里館》的呢！「幽篁」的意思就是指幽靜的森林，你們去過空無一人，十分寂靜的地方嗎？你們又有什麽感受呢？');
+                unlockLevel(2);
+                setTimeout(() => {
+                    selectLevel(2);
+                }, 2000);
+            }
+        }
+
+        // 第二關：配詞小測
+        function displayLevel2() {
+            const gameArea = document.getElementById('gameArea');
+            const score = levelScores[2] || 0;
+            
+            gameArea.innerHTML = `
+                <div class="game-content">
+                    <h2 style="text-align: center; color: #3d2817; margin-bottom: 20px;">✍️ 第2關 - 配詞小測 ✍️</h2>
+                    <p class="encouragement" style="text-align: center;">選擇正確的詞語配對！</p>
+                    <div class="score-display">目前得分：${score}/100 分 ${score === 100 ? '✨ 滿分！' : '(需要滿分才能進入第3關)'}</div>
+                    
+                    <!-- 第1題 -->
+                    <div class="question-section">
+                        <div class="question-title">第1題：請你嘗試為「獨」字配詞</div>
+                        <div class="poem-hint" style="color: #8B6A47; font-style: italic; margin: 8px 0; padding: 8px; background: rgba(139, 106, 71, 0.1); border-left: 3px solid #8B6A47;">💡 詩句提示：「<strong>獨</strong>坐幽篁裡」</div>
+                        <div class="options">
+                            <button class="option-btn" onclick="checkQ2Answer(this, '獨自', 1)">獨自</button>
+                            <button class="option-btn" onclick="checkQ2Answer(this, '獨立', 1)">獨立</button>
+                            <button class="option-btn" onclick="checkQ2Answer(this, '獨一', 1)">獨一</button>
+                            <button class="option-btn" onclick="checkQ2Answer(this, '獨特', 1)">獨特</button>
+                        </div>
+                    </div>
+
+                    <!-- 第2題 -->
+                    <div class="question-section">
+                        <div class="question-title">第2題：請你嘗試為「復」字配詞</div>
+                        <div class="poem-hint" style="color: #8B6A47; font-style: italic; margin: 8px 0; padding: 8px; background: rgba(139, 106, 71, 0.1); border-left: 3px solid #8B6A47;">💡 詩句提示：「彈琴<strong>復</strong>長嘯」</div>
+                        <div class="options">
+                            <button class="option-btn" onclick="checkQ2Answer(this, '又', 2)">又</button>
+                            <button class="option-btn" onclick="checkQ2Answer(this, '復興', 2)">復興</button>
+                            <button class="option-btn" onclick="checkQ2Answer(this, '重複', 2)">重複</button>
+                            <button class="option-btn" onclick="checkQ2Answer(this, '復原', 2)">復原</button>
+                        </div>
+                    </div>
+
+                    <!-- 第3題：圖片配對 -->
+                    <div class="question-section">
+                        <div class="question-title">第3題：請你留意「嘯」字的部首，並選取與「嘯」字相關的圖片</div>
+                        <div class="poem-hint" style="color: #8B6A47; font-style: italic; margin: 8px 0; padding: 8px; background: rgba(139, 106, 71, 0.1); border-left: 3px solid #8B6A47;">💡 詩句提示：「彈琴復長<strong>嘯</strong>」</div>
+                        <p style="color: #5c3d2e; margin-bottom: 15px;">「嘯」字部首是「口」，代表與口部有關</p>
+                        <div class="image-options">
+                            <div class="image-option" onclick="checkImageAnswer(this, 'mouth', 3)">
+                                <div class="emoji-display">👄</div>
+                                <div class="image-label">A. 嘴巴</div>
+                            </div>
+                            <div class="image-option" onclick="checkImageAnswer(this, 'eye', 3)">
+                                <div class="emoji-display">👁️</div>
+                                <div class="image-label">B. 眼睛</div>
+                            </div>
+                            <div class="image-option" onclick="checkImageAnswer(this, 'ear', 3)">
+                                <div class="emoji-display">👂</div>
+                                <div class="image-label">C. 耳朵</div>
+                            </div>
+                            <div class="image-option" onclick="checkImageAnswer(this, 'hand', 3)">
+                                <div class="emoji-display">✋</div>
+                                <div class="image-label">D. 手</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 第4題 -->
+                    <div class="question-section">
+                        <div class="question-title">第4題：請你嘗試為「深林」的「深」字配詞</div>
+                        <div class="poem-hint" style="color: #8B6A47; font-style: italic; margin: 8px 0; padding: 8px; background: rgba(139, 106, 71, 0.1); border-left: 3px solid #8B6A47;">💡 詩句提示：「<strong>深</strong>林人不知」</div>
+                        <div class="options">
+                            <button class="option-btn" onclick="checkQ2Answer(this, '幽深', 4)">幽深</button>
+                            <button class="option-btn" onclick="checkQ2Answer(this, '深度', 4)">深度</button>
+                            <button class="option-btn" onclick="checkQ2Answer(this, '深入', 4)">深入</button>
+                            <button class="option-btn" onclick="checkQ2Answer(this, '深色', 4)">深色</button>
+                        </div>
+                    </div>
+
+                    <!-- 第5題 (加十分) -->
+                    <div class="question-section" style="background: rgba(255, 215, 0, 0.2); border: 3px solid #FFD700;">
+                        <div class="question-title" style="color: #FF8C00;">⭐ 第5題 (額外加分)：請你嘗試為「相照」的「照」字配詞</div>
+                        <div class="poem-hint" style="color: #B8860B; font-style: italic; margin: 8px 0; padding: 8px; background: rgba(184, 134, 11, 0.1); border-left: 3px solid #B8860B;">💡 詩句提示：「明月來相<strong>照</strong>」</div>
+                        <div class="options">
+                            <button class="option-btn" onclick="checkQ2Answer(this, '映照', 5)">映照</button>
+                            <button class="option-btn" onclick="checkQ2Answer(this, '照亮', 5)">照亮</button>
+                            <button class="option-btn" onclick="checkQ2Answer(this, '照顧', 5)">照顧</button>
+                            <button class="option-btn" onclick="checkQ2Answer(this, '照相', 5)">照相</button>
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn btn-submit" onclick="checkLevel2Complete()">檢查答案</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkQ2Answer(button, expectedAnswer, questionNum) {
+            const buttons = button.parentElement.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.classList.remove('selected', 'correct', 'incorrect'));
+
+            const isCorrect = expectedAnswer === button.textContent.trim();
+            if (isCorrect) {
+                button.classList.add('selected', 'correct');
+                level2Answers[questionNum] = expectedAnswer;
+            } else {
+                button.classList.add('selected', 'incorrect');
+            }
+        }
+
+        function checkImageAnswer(element, type, questionNum) {
+            const parent = element.parentElement;
+            parent.querySelectorAll('.image-option').forEach(opt => opt.classList.remove('selected', 'correct', 'incorrect'));
+
+            const isCorrect = type === 'mouth';
+            if (isCorrect) {
+                element.classList.add('selected', 'correct');
+                level2Answers[questionNum] = 'mouth';
+            } else {
+                element.classList.add('selected', 'incorrect');
+            }
+        }
+
+        function checkLevel2Complete() {
+            const answers = level2Answers;
+            const correct = [
+                answers[1] === '獨自',
+                answers[2] === '又',
+                answers[3] === 'mouth',
+                answers[4] === '幽深',
+                answers[5] === '映照'
+            ];
+
+            const correctCount = correct.filter(x => x).length;
+            let score = correctCount * 20;
+            if (answers[5] === '映照') score += 10;
+
+            if (correctCount === 5) {
+                levelScores[2] = Math.min(score, 100);
+                playConfetti();
+                playSuccessSound();
+                showHint('🌟 <b>完美！滿分通過！</b><br><br>恭喜你完成第2關！現在你可以進入第3關 - 詞性辨識。');
+                unlockLevel(3);
+                setTimeout(() => {
+                    selectLevel(3);
+                }, 2000);
+            } else {
+                showHint(`⚠️ 你答對了 ${correctCount}/5 題。<br><br>需要滿分才能進入下一關，請再試一次！你一定可以的！💪`);
+            }
+        }
+
+        // 第三關：詞性辨識
+        function displayLevel3() {
+            const gameArea = document.getElementById('gameArea');
+            gameArea.innerHTML = `
+                <div class="game-content">
+                    <h2 style="text-align: center; color: #3d2817; margin-bottom: 20px;">🏷️ 第3關 - 詞性辨識 🏷️</h2>
+                    <p class="encouragement" style="text-align: center;">🐱 拖拉名詞到右邊區域！</p>
+                    <p style="color: #5c3d2e; text-align: center; margin-bottom: 20px;">把詩句中的名詞拖拉到「名詞」區域</p>
+                    
+                    <div class="drag-drop-container">
+                        <div class="poem-area">
+                            <h3>📖 詩句</h3>
+                            <div class="word-tokens" id="poemWords">
+                                <div class="word-token" draggable="true">獨坐</div>
+                                <div class="word-token" draggable="true">幽篁</div>
+                                <div class="word-token" draggable="true">彈</div>
+                                <div class="word-token" draggable="true">琴</div>
+                                <div class="word-token" draggable="true">復</div>
+                                <div class="word-token" draggable="true">長</div>
+                                <div class="word-token" draggable="true">嘯</div>
+                                <div class="word-token" draggable="true">深</div>
+                                <div class="word-token" draggable="true">林</div>
+                                <div class="word-token" draggable="true">人</div>
+                                <div class="word-token" draggable="true">不知</div>
+                                <div class="word-token" draggable="true">明月</div>
+                                <div class="word-token" draggable="true">來</div>
+                                <div class="word-token" draggable="true">相</div>
+                                <div class="word-token" draggable="true">照</div>
+                            </div>
+                        </div>
+
+                        <div class="noun-area" id="nounArea" ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+                            <h3>🏷️ 名詞區域</h3>
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn btn-submit" onclick="checkLevel3Complete()">提交答案</button>
+                    </div>
+                </div>
+            `;
+
+            setupDragAndDrop();
+        }
+
+        function setupDragAndDrop() {
+            const tokens = document.querySelectorAll('.word-token');
+            tokens.forEach(token => {
+                token.addEventListener('dragstart', handleDragStart);
+                token.addEventListener('dragend', handleDragEnd);
+            });
+        }
+
+        function handleDragStart(e) {
+            draggedElement = e.target;
+            e.target.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            e.currentTarget.classList.add('drag-over');
+        }
+
+        function handleDragLeave(e) {
+            e.currentTarget.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+            
+            if (draggedElement) {
+                const nounArea = e.currentTarget;
+                nounArea.appendChild(draggedElement);
+                draggedElement = null;
+            }
+        }
+
+        function checkLevel3Complete() {
+            const nounArea = document.getElementById('nounArea');
+            const droppedNouns = Array.from(nounArea.querySelectorAll('.word-token'))
+                .map(token => token.textContent.trim());
+            
+            const correctNouns = ['幽篁', '琴', '林', '人', '明月'];
+            const isCorrect = correctNouns.length === droppedNouns.length && 
+                            correctNouns.every(noun => droppedNouns.includes(noun));
+
+            if (isCorrect) {
+                levelScores[3] = 100;
+                playConfetti();
+                playSuccessSound();
+                showHint('🌟 <b>聰明！全部正確！</b><br><br>太棒了！你成功識別了所有名詞：幽篁、琴、林、人、明月。現在進入第4關 - 排句成段。');
+                unlockLevel(4);
+                setTimeout(() => {
+                    selectLevel(4);
+                }, 2000);
+            } else {
+                showHint(`⚠️ 還差一點點！<br><br>正確答案應該包含：幽篁、琴、林、人、明月<br><br>再試一次，你可以的！🐱`);
+            }
+        }
+
+        // 第四關：排句成段
+        function displayLevel4() {
+            const gameArea = document.getElementById('gameArea');
+            gameArea.innerHTML = `
+                <div class="game-content">
+                    <h2 style="text-align: center; color: #3d2817; margin-bottom: 20px;">📝 第4關 - 排句成段 📝</h2>
+                    <p class="encouragement" style="text-align: center;">🔢 把句子拖拉到正確的順序！</p>
+                    <p style="color: #5c3d2e; text-align: center; margin-bottom: 20px;">按正確的順序排列詩句</p>
+                    
+                    <div class="sentence-order" id="sentenceOrder" ondrop="handleSentenceDrop(event)" ondragover="handleSentenceDragOver(event)">
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn btn-submit" onclick="checkLevel4Complete()">提交答案</button>
+                    </div>
+                </div>
+            `;
+
+            const translations = [
+                '詩人獨自坐在幽靜的竹林裡。',
+                '他一邊彈琴，一邊放聲歌唱。',
+                '深深的林子裡，沒有人知道詩人在彈琴。',
+                '只有明亮的月光，來陪伴著獨坐的詩人。'
+            ];
+
+            const shuffled = translations.sort(() => Math.random() - 0.5);
+            const container = document.getElementById('sentenceOrder');
+            
+            shuffled.forEach((sentence, index) => {
+                const div = document.createElement('div');
+                div.className = 'sentence-item';
+                div.draggable = true;
+                div.textContent = sentence;
+                div.dataset.order = translations.indexOf(sentence) + 1;
+                div.addEventListener('dragstart', handleSentenceDragStart);
+                div.addEventListener('dragend', handleSentenceDragEnd);
+                container.appendChild(div);
+            });
+        }
+
+        function handleSentenceDragStart(e) {
+            draggedSentence = e.target;
+            e.target.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleSentenceDragEnd(e) {
+            e.target.classList.remove('dragging');
+        }
+
+        function handleSentenceDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function handleSentenceDrop(e) {
+            e.preventDefault();
+            const afterElement = getDragAfterElement(e.currentTarget, e.clientY);
+            
+            if (afterElement == null) {
+                e.currentTarget.appendChild(draggedSentence);
+            } else {
+                e.currentTarget.insertBefore(draggedSentence, afterElement);
+            }
+        }
+
+        function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('.sentence-item:not(.dragging)')];
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+                
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        function checkLevel4Complete() {
+            const items = document.querySelectorAll('.sentence-item');
+            const correctOrder = [
+                '詩人獨自坐在幽靜的竹林裡。',
+                '他一邊彈琴，一邊放聲歌唱。',
+                '深深的林子裡，沒有人知道詩人在彈琴。',
+                '只有明亮的月光，來陪伴著獨坐的詩人。'
+            ];
+            
+            let isCorrect = true;
+            items.forEach((item, index) => {
+                if (item.textContent.trim() !== correctOrder[index]) {
+                    isCorrect = false;
+                }
+            });
+
+            if (isCorrect) {
+                levelScores[4] = 100;
+                playConfetti();
+                showCelebration();
+            } else {
+                showHint('⚠️ 順序不對。請重新排列！<br><br>提示：詩人獨自坐在竹林 → 彈琴放聲歌唱 → 林子沒有人知道 → 只有月光陪伴<br><br>再加油！你很接近了！💪');
+            }
+        }
+
+        // 慶祝頁面
+        function showCelebration() {
+            playConfetti();
+            const gameArea = document.getElementById('gameArea');
+            gameArea.innerHTML = `
+                <div class="celebration-page">
+                    <div class="achievement">🏆</div>
+                    <div class="achievement">⭐</div>
+                    <div class="achievement">🎊</div>
+                    <h2 style="font-size: 2.8em; margin: 20px 0;">🎉 超級棒！完成所有關卡！🎉</h2>
+                    <p class="encouragement">你是古詩詞大師！</p>
+                    <p style="color: #5c3d2e; font-size: 1.2em; margin: 20px 0;">你已經深入學習了王維的《竹里館》，現在讓我們來認識這位偉大的詩人。</p>
+
+                    <div class="author-container">
+                        <div class="author-image">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Wang_Wei.jpg/440px-Wang_Wei.jpg" alt="王維" style="max-height: 300px;">
+                            <div class="author-info">王維（701-761年）<br>唐代偉大的詩人和畫家</div>
+                        </div>
+
+                        <div class="dialogue-box">
+                            <h3>💭 你的感受與思考</h3>
+                            <p style="color: #5c3d2e; margin-bottom: 15px;">王維在幽靜的森林裏獨自彈琴，山中空無一人，只有月亮陪伴他。請寫下你對這個場景的感受和理解：</p>
+                            <textarea id="reflectionText" placeholder="在這裡寫下你的思考..."></textarea>
+                            <div class="btn-group" style="margin-top: 15px;">
+                                <button class="btn btn-submit" onclick="submitReflection()">提交感受</button>
+                                <button class="btn btn-next" onclick="goHome()">返回首頁</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function submitReflection() {
+            const reflection = document.getElementById('reflectionText').value;
+            if (reflection.trim()) {
+                showHint('✅ 感謝你的分享！你對《竹里館》的理解非常深入。希望這首詩能夠伴隨你，帶給你如月光般的清幽和寧靜。');
+            } else {
+                showHint('❌ 請先填寫你的感受。');
+            }
+        }
+
+        function goHome() {
+            window.location.href = '古詩詞學習遊戲_首頁.html';
+        }
+
+        function unlockLevel(levelId) {
+            const btn = document.getElementById(`level${levelId}-btn`);
+            if (btn) {
+                btn.classList.remove('locked');
+                btn.style.cursor = 'pointer';
+                btn.style.opacity = '1';
+            }
+        }
+
+        // 生成彩紙效果
+        function playConfetti() {
+            for (let i = 0; i < 30; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.textContent = ['🎊', '⭐', '🎉', '✨', '🌟'][Math.floor(Math.random() * 5)];
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = '-10px';
+                confetti.style.fontSize = Math.random() * 20 + 20 + 'px';
+                document.body.appendChild(confetti);
+
+                let top = -10;
+                const interval = setInterval(() => {
+                    top += Math.random() * 3 + 2;
+                    confetti.style.top = top + 'px';
+                    confetti.style.opacity = 1 - (top / window.innerHeight);
+                    if (top > window.innerHeight) {
+                        clearInterval(interval);
+                        confetti.remove();
+                    }
+                }, 30);
+            }
+        }
+
+        // 初始化
+        displayLevel();
+
+        // 音樂控制功能
+        const musicToggle = document.createElement('button');
+        musicToggle.innerHTML = '🎵';
+        musicToggle.style.cssText = `
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #8B6A47;
+            color: white;
+            border: 2px solid #3d2817;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        `;
+        
+        let isMusicPlaying = false;
+        
+        musicToggle.addEventListener('click', () => {
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                musicToggle.innerHTML = '🔇';
+                musicToggle.style.opacity = '0.6';
+                isMusicPlaying = false;
+            } else {
+                bgMusic.play().then(() => {
+                    musicToggle.innerHTML = '🎵';
+                    musicToggle.style.opacity = '1';
+                    isMusicPlaying = true;
+                }).catch(() => {
+                    alert('請點擊按鈕來播放背景音樂');
+                });
+            }
+        });
+        
+        musicToggle.addEventListener('mouseenter', () => {
+            if (isMusicPlaying) {
+                musicToggle.style.transform = 'scale(1.1)';
+            }
+        });
+        
+        musicToggle.addEventListener('mouseleave', () => {
+            musicToggle.style.transform = 'scale(1)';
+        });
+        
+        document.body.appendChild(musicToggle);
+        
+        // 頁面加載時初始化
+        window.addEventListener('load', () => {
+            initGameSession();
+        });
+        
+        // 頁面關閉時記錄退出
+        window.addEventListener('beforeunload', () => {
+            if (gameSession) {
+                recordGameActivity('遊戲退出', '用戶離開遊戲頁面');
+            }
+        });
+    </script>
+</body>
+</html>

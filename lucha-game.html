@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>古詩詞互動學習遊戲 - 鹿柴</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @font-face {
+            font-family: '標楷體';
+            src: local('標楷體'), local('BiauKaiTi'), local('STKaiti');
+        }
+
+        body {
+            font-family: '標楷體', serif;
+            background: linear-gradient(135deg, #3d2817 0%, #2c1810 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #3d2817;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 248, 240, 0.95);
+            border: 8px solid #3d2817;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            background: #8B6A47;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-family: '標楷體', serif;
+            font-size: 1em;
+            border: 2px solid #3d2817;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .back-btn:hover {
+            background: #a0804d;
+            transform: scale(1.05);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: #3d2817;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .poem-text {
+            font-size: 1.3em;
+            color: #3d2817;
+            background: linear-gradient(135deg, #f5e6d3 0%, #e8d7c3 100%);
+            border: 3px dashed #8B6A47;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            line-height: 2;
+            text-align: center;
+        }
+
+        .game-section {
+            background: linear-gradient(135deg, #faf6f1 0%, #f5e6d3 100%);
+            border: 4px solid #8B6A47;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            color: #3d2817;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #8B6A47;
+            padding-bottom: 10px;
+        }
+
+        .blank-input {
+            display: inline-block;
+            width: 60px;
+            height: 40px;
+            background: white;
+            border: 2px solid #8B6A47;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 1.1em;
+            margin: 0 5px;
+            font-family: '標楷體', serif;
+            color: #3d2817;
+        }
+
+        .blank-input:focus {
+            outline: none;
+            border-color: #6B4423;
+            background: #fffef0;
+        }
+
+        .instructions {
+            background: rgba(220, 200, 170, 0.5);
+            border-left: 5px solid #8B6A47;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            color: #5c3d2e;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            font-family: '標楷體', serif;
+            font-size: 1em;
+            border: 2px solid #3d2817;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #8B6A47 0%, #6B4423 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #a0804d 0%, #8B6A47 100%);
+            transform: scale(1.05);
+        }
+
+        .btn-secondary {
+            background: #ddd;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #ccc;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            display: none;
+        }
+
+        .result.success {
+            background: rgba(144, 238, 144, 0.3);
+            color: #2d5016;
+            border: 2px solid #90ee90;
+        }
+
+        .result.error {
+            background: rgba(255, 200, 200, 0.3);
+            color: #8B0000;
+            border: 2px solid #ffb3b3;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            color: #5c3d2e;
+        }
+
+        .decorative-frame {
+            border: 4px double #8B6A47;
+            padding: 20px;
+            border-radius: 10px;
+            background: rgba(240, 230, 210, 0.6);
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-btn">← 返回首頁</a>
+
+        <div class="header">
+            <h1>鹿 柴</h1>
+            <p style="color: #5c3d2e; font-size: 1em;">唐·王維</p>
+        </div>
+
+        <div class="decorative-frame">
+            <div class="poem-text" id="poemText">
+                空 山 不 見 人<br>
+                但 聞 人 語 響<br>
+                返 景 入 深 林<br>
+                復 照 青 苔 上
+            </div>
+        </div>
+
+        <!-- 詩詞朗讀影片 -->
+        <div class="game-section">
+            <div class="section-title">🎬 詩詞朗讀</div>
+            <div style="text-align: center; margin: 20px 0;">
+                <div style="position: relative; width: 100%; max-width: 600px; margin: 0 auto; background: rgba(200, 160, 100, 0.9); padding: 20px; border-radius: 15px; border: 3px solid #3d2817;">
+                    <iframe 
+                        width="560" 
+                        height="315" 
+                        src="https://www.youtube.com/embed/puCivooxnTQ?start=14&enablejsapi=1&rel=0&modestbranding=1" 
+                        title="鹿柴詩詞朗讀" 
+                        frameborder="0" 
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                        allowfullscreen
+                        style="border-radius: 10px; width: 100%; height: 315px;">
+                    </iframe>
+                    <p style="color: #3d2817; margin-top: 15px; font-size: 0.9em;">🎵 聆聽詩詞朗讀，感受古詩韻律之美</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-section">
+            <div class="section-title">🎮 遊戲說明</div>
+            <div class="instructions">
+                <p>👇 下面是詩的完整版本，請根據提示補充缺失的字。<br>
+                💡 仔細觀察詩的意思，選擇最合適的字來完成這首古詩。<br>
+                ✨ 完成所有空白後，點擊「驗證答案」檢查您的答案。</p>
+            </div>
+        </div>
+
+        <div class="game-section">
+            <div class="section-title">✍️ 填空遊戲</div>
+            <div style="font-size: 1.2em; text-align: center; line-height: 2.5; color: #3d2817;">
+                <div>
+                    <input type="text" class="blank-input" id="blank1" placeholder="?" maxlength="1"> 山 不 見 人
+                </div>
+                <div>
+                    但 聞 人 語 <input type="text" class="blank-input" id="blank2" placeholder="?" maxlength="1">
+                </div>
+                <div>
+                    返 景 入 深 <input type="text" class="blank-input" id="blank3" placeholder="?" maxlength="1">
+                </div>
+                <div>
+                    復 照 青 苔 <input type="text" class="blank-input" id="blank4" placeholder="?" maxlength="1">
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="checkAnswers()">驗證答案</button>
+                <button class="btn btn-secondary" onclick="resetGame()">重新開始</button>
+            </div>
+
+            <div id="resultDiv" class="result"></div>
+        </div>
+
+        <div class="game-section">
+            <div class="section-title">📚 詩歌解釋</div>
+            <div style="color: #5c3d2e; font-size: 1em; line-height: 1.8;">
+                <p><strong>空山不見人：</strong>空蕩的山中看不到人。</p>
+                <p><strong>但聞人語響：</strong>只聽到人說話的聲音。</p>
+                <p><strong>返景入深林：</strong>回反的陽光進入深林中。</p>
+                <p><strong>復照青苔上：</strong>又照在青苔上。</p>
+                <p style="margin-top: 15px; font-style: italic;">💭 這首詩通過聲音和光線來表現空山的寧靜，讓我們體會到大自然的奧妙。</p>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>🌿 祝您學習愉快！</p>
+        </div>
+    </div>
+
+    <script>
+        // 學生數據追蹤系統
+        let currentStudent = JSON.parse(localStorage.getItem('currentStudent'));
+        let gameSession = null;
+        let gameStartTime = new Date();
+        let answers = {};
+        let attempts = 0;
+
+        // 初始化遊戲會話
+        function initGameSession() {
+            if (!currentStudent) {
+                alert('請先從首頁登入！');
+                window.location.href = '古詩詞學習遊戲_首頁.html';
+                return;
+            }
+
+            gameSession = {
+                game: '鹿柴',
+                startTime: new Date().toISOString(),
+                answers: {},
+                attempts: 0,
+                score: 0,
+                completed: false
+            };
+
+            recordGameActivity('遊戲開始', '鹿柴填空遊戲開始');
+            
+            // 顯示學生信息
+            const container = document.querySelector('.container');
+            const studentInfo = document.createElement('div');
+            studentInfo.innerHTML = `
+                <div style="background: rgba(200, 160, 100, 0.9); padding: 15px; border-radius: 10px; margin-bottom: 20px; text-align: center;">
+                    <h4 style="color: #3d2817; margin: 0;">👋 ${currentStudent.name} 正在學習《鹿柴》</h4>
+                    <p style="color: #5c3d2e; margin: 5px 0 0 0; font-size: 0.9em;">請仔細填寫每個空格！📝</p>
+                </div>
+            `;
+            container.insertBefore(studentInfo, container.firstChild);
+        }
+
+        // 記錄遊戲活動
+        function recordGameActivity(type, details, data = {}) {
+            const activity = {
+                timestamp: new Date().toISOString(),
+                type: type,
+                details: details,
+                data: data
+            };
+
+            let currentSession = JSON.parse(localStorage.getItem('currentSession'));
+            if (currentSession) {
+                currentSession.activities.push(activity);
+                localStorage.setItem('currentSession', JSON.stringify(currentSession));
+            }
+
+            const allData = JSON.parse(localStorage.getItem('allLearningData') || '[]');
+            const sessionIndex = allData.findIndex(s => s.sessionId === currentSession.sessionId);
+            if (sessionIndex >= 0) {
+                allData[sessionIndex] = currentSession;
+            }
+            localStorage.setItem('allLearningData', JSON.stringify(allData));
+        }
+
+        // 背景音樂設定
+        const bgMusic = document.createElement('audio');
+        bgMusic.src = 'https://www.bensound.com/bensound-music/bensound-relaxing.mp3';
+        bgMusic.loop = true;
+        bgMusic.volume = 0.25;
+        bgMusic.preload = 'auto';
+        document.body.appendChild(bgMusic);
+        
+        // 創建音樂控制按鈕
+        const musicBtn = document.createElement('button');
+        musicBtn.innerHTML = '🎵';
+        musicBtn.style.cssText = `
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #8B6A47;
+            color: white;
+            border: 2px solid #3d2817;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        `;
+        
+        let musicPlaying = false;
+        
+        musicBtn.addEventListener('click', () => {
+            if (musicPlaying) {
+                bgMusic.pause();
+                musicBtn.innerHTML = '🔇';
+                musicBtn.style.opacity = '0.6';
+                musicPlaying = false;
+            } else {
+                bgMusic.play().then(() => {
+                    musicBtn.innerHTML = '🎵';
+                    musicBtn.style.opacity = '1';
+                    musicPlaying = true;
+                }).catch(() => {
+                    alert('請點擊按鈕來播放背景音樂');
+                });
+            }
+        });
+        
+        document.body.appendChild(musicBtn);
+        
+        // 按鈕音效功能
+        function createClickSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 0.1);
+            } catch (e) {}
+        }
+        
+        function createSuccessSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(1200, audioContext.currentTime);
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 0.2);
+            } catch (e) {}
+        }
+        
+        // 為按鈕添加音效
+        document.addEventListener('click', function(event) {
+            if (event.target.tagName === 'BUTTON' ||
+                event.target.tagName === 'INPUT' ||
+                event.target.tagName === 'A') {
+                createClickSound();
+            }
+        });
+
+        const correctAnswers = {
+            blank1: '空',
+            blank2: '響',
+            blank3: '林',
+            blank4: '上'
+        };
+
+        function checkAnswers() {
+            attempts++;
+            const blank1 = document.getElementById('blank1').value;
+            const blank2 = document.getElementById('blank2').value;
+            const blank3 = document.getElementById('blank3').value;
+            const blank4 = document.getElementById('blank4').value;
+
+            // 記錄答案
+            answers = { blank1, blank2, blank3, blank4 };
+            
+            const resultDiv = document.getElementById('resultDiv');
+
+            if (!blank1 || !blank2 || !blank3 || !blank4) {
+                resultDiv.textContent = '❌ 請填完所有空白！';
+                resultDiv.className = 'result error';
+                recordGameActivity('答題嘗試', '答案不完整', { 
+                    answers: answers, 
+                    attempt: attempts, 
+                    complete: false 
+                });
+                return;
+            }
+
+            const correctCount = 
+                (blank1 === correctAnswers.blank1 ? 1 : 0) +
+                (blank2 === correctAnswers.blank2 ? 1 : 0) +
+                (blank3 === correctAnswers.blank3 ? 1 : 0) +
+                (blank4 === correctAnswers.blank4 ? 1 : 0);
+
+            const allCorrect = correctCount === 4;
+            const score = (correctCount / 4) * 100;
+
+            // 記錄詳細答題數據
+            recordGameActivity('答題記錄', `第${attempts}次嘗試`, {
+                answers: answers,
+                correctAnswers: correctAnswers,
+                correctCount: correctCount,
+                score: score,
+                attempt: attempts,
+                responseTime: (new Date() - gameStartTime) / 1000
+            });
+
+            if (allCorrect) {
+                gameSession.completed = true;
+                gameSession.score = score;
+                gameSession.attempts = attempts;
+                
+                resultDiv.textContent = `✅ 恭喜 ${currentStudent.name}！您全部答對了！得分：${score} 分`;
+                resultDiv.className = 'result success';
+                
+                // 更新學生數據
+                currentStudent.totalScore += score;
+                if (!currentStudent.games['鹿柴']) {
+                    currentStudent.games['鹿柴'] = {};
+                    currentStudent.completedGames += 1;
+                }
+                currentStudent.games['鹿柴'] = {
+                    score: score,
+                    attempts: attempts,
+                    completedAt: new Date().toISOString()
+                };
+                localStorage.setItem('currentStudent', JSON.stringify(currentStudent));
+                
+                recordGameActivity('遊戲完成', `鹿柴遊戲完成 - 得分: ${score}`, {
+                    finalScore: score,
+                    totalAttempts: attempts,
+                    completionTime: new Date().toISOString()
+                });
+
+                // 顯示完成慶祝
+                setTimeout(() => {
+                    if (confirm(`🎉 恭喜完成《鹿柴》！\n\n得分：${score} 分\n嘗試次數：${attempts} 次\n\n是否返回首頁繼續其他遊戲？`)) {
+                        window.location.href = 'index.html';
+                    }
+                }, 1500);
+                
+            } else {
+                let feedback = `❌ 答對了 ${correctCount}/4 題，請再檢查一下：\n`;
+                if (blank1 !== correctAnswers.blank1) feedback += `• 第1個空應該是「${correctAnswers.blank1}」\n`;
+                if (blank2 !== correctAnswers.blank2) feedback += `• 第2個空應該是「${correctAnswers.blank2}」\n`;
+                if (blank3 !== correctAnswers.blank3) feedback += `• 第3個空應該是「${correctAnswers.blank3}」\n`;
+                if (blank4 !== correctAnswers.blank4) feedback += `• 第4個空應該是「${correctAnswers.blank4}」\n`;
+                
+                resultDiv.textContent = feedback;
+                resultDiv.className = 'result error';
+            }
+        }
+
+        function resetGame() {
+            // 記錄重置動作
+            recordGameActivity('遊戲重置', `第${attempts + 1}次嘗試開始`, {
+                previousAttempts: attempts,
+                resetTime: new Date().toISOString()
+            });
+            
+            document.getElementById('blank1').value = '';
+            document.getElementById('blank2').value = '';
+            document.getElementById('blank3').value = '';
+            document.getElementById('blank4').value = '';
+            document.getElementById('resultDiv').textContent = '';
+            document.getElementById('resultDiv').className = 'result';
+            document.getElementById('blank1').focus();
+            
+            // 重置遊戲狀態但保持數據記錄
+            gameStartTime = new Date();
+            answers = {};
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const inputs = document.querySelectorAll('.blank-input');
+            inputs.forEach((input, index) => {
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        if (index < inputs.length - 1) {
+                            inputs[index + 1].focus();
+                        } else {
+                            checkAnswers();
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
